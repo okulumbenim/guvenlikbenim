@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OGAYS | Okul Güvenlik Sistemi</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--ink:#172033;--muted:#68758a;--line:#e3e9f1;--red:#c62828;--red2:#fff0f0;--blue:#2457c5;--green:#168451;--amber:#a66300}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink)}
+header{background:#14233d;color:white;padding:17px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.04em}.brand small{display:block;font-weight:500;color:#b9c8df;letter-spacing:0}
+main{max-width:1180px;margin:24px auto;padding:0 16px}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:24px;margin:0}h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted)}.pill{border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700;background:#edf2fa;color:#41516a}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab,button,select{font:inherit}.tab{border:1px solid var(--line);background:white;padding:9px 13px;border-radius:10px;cursor:pointer}.tab.active{background:#eaf0ff;border-color:#b8c9ff;color:#1947a7;font-weight:700}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 3px 12px #182b4b08;margin-bottom:16px}
+.alert-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.alarm{border:1px solid var(--line);border-radius:13px;padding:14px;background:white;text-align:left;cursor:pointer;min-height:94px}
+.alarm:hover{border-color:#9eafc8}.alarm strong{display:block;font-size:16px;margin:5px 0}.alarm span{font-size:12px;color:var(--muted)}
+.alarm.red{border-color:#f0b4b4;background:var(--red2)}.alarm .emoji{font-size:23px}
+button.primary{background:var(--blue);color:white;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700}
+button.danger{background:var(--red);color:white;border:0;border-radius:10px;padding:12px 16px;cursor:pointer;font-weight:800}
+button.soft{background:#edf2fa;color:#263852;border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select{padding:10px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#f7f9fc;border-radius:12px;padding:13px}.stat b{font-size:24px;display:block}.stat small{color:var(--muted)}
+.notice{padding:14px;border-radius:12px;background:var(--red2);border:1px solid #f0b4b4;margin-bottom:12px}.notice h2{color:var(--red);margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}
+.status{font-size:12px;font-weight:700;border-radius:99px;padding:4px 8px;background:#eef2f6}.status.ok{background:#e7f6ee;color:#137347}.status.wait{background:#fff4df;color:#8a5900}.status.live{background:#ffe8e8;color:#b42323}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.hidden{display:none!important}.foot{font-size:12px;color:var(--muted);margin:18px 2px}
+.modalback{position:fixed;inset:0;background:#0c1830a8;display:grid;place-items:center;padding:16px;z-index:5}.modal{background:white;border-radius:18px;max-width:450px;width:100%;padding:22px}.modal h2{font-size:21px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}.full{width:100%}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}main{margin:16px auto}.card{padding:15px}.alert-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.stats{grid-template-columns:1fr 1fr}.alert-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="brand">OGAYS <small>Okul Güvenlik ve Acil Durum Yönetim Sistemi</small></div><div class="row"><span class="pill">DEMO / TATBİKAT</span><span id="clock"></span></div></header>
+<main>
+<div class="top"><div><h1>Güvenlik kontrol merkezi</h1><div class="muted">Alarm, personel teyidi ve olay kayıtları</div></div>
+<div class="tabs"><button class="tab active" data-view="security">Güvenlik ekranı</button><button class="tab" data-view="staff">Personel ekranı</button><button class="tab" data-view="admin">Yönetici paneli</button></div></div>
+<div id="demoWarning" class="notice"><b>Demo ortamı:</b> Bu prototip gerçek bildirim, SMS veya anons göndermez. Gerçek acil durumda okulun resmî acil durum planı ve 112 prosedürleri uygulanmalıdır.</div>
+
+<section id="security" class="view">
+<div class="grid">
+<div class="card"><h2>Acil durum bildirimi başlat</h2><p class="muted">Yalnızca yetkili güvenlik personeli kullanmalıdır. Alarm türünü seçin ve açıklama ekleyin.</p>
+<div class="alert-grid">
+<button class="alarm red" onclick="openAlarm('Kırmızı Kod','🚨')"><span class="emoji">🚨</span><strong>Kırmızı Kod</strong><span>Acil güvenlik olayı</span></button>
+<button class="alarm" onclick="openAlarm('Yangın','🔥')"><span class="emoji">🔥</span><strong>Yangın</strong><span>Yangın / duman bildirimi</span></button>
+<button class="alarm" onclick="openAlarm('Deprem','🌍')"><span class="emoji">🌍</span><strong>Deprem</strong><span>Sarsıntı / afet bildirimi</span></button>
+<button class="alarm" onclick="openAlarm('Sağlık Acil Durumu','✚')"><span class="emoji">✚</span><strong>Sağlık acil durumu</strong><span>Tıbbi yardım ihtiyacı</span></button>
+<button class="alarm" onclick="openAlarm('Şüpheli Durum','⚠️')"><span class="emoji">⚠️</span><strong>Şüpheli durum</strong><span>Kontrol gerektiren durum</span></button>
+</div></div>
+<div class="card"><h2>Aktif olay</h2><div id="securityActive" class="muted">Şu anda aktif alarm bulunmuyor.</div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+<h2>Güvenlik notu</h2><p class="muted">Alarm türü seçimi tek başına müdahale talimatı değildir. Personel, olay türüne göre önceden onaylanmış okul acil durum prosedürünü izlemelidir. Şüpheli kişiye yaklaşma veya fiziksel müdahale yönlendirmesi bu uygulamada verilmez.</p></div>
+</div></section>
+
+<section id="staff" class="view hidden">
+<div class="grid"><div class="card"><h2>Personel bildirim ekranı</h2><label for="staffName">Demo personel seçimi</label><select id="staffName" class="full"><option>Ahmet Yılmaz – Öğretmen</option><option>Ayşe Demir – Öğretmen</option><option>Mehmet Kaya – İdare</option><option>Elif Şahin – Memur</option><option>Ali Çetin – Güvenlik</option><option>Zeynep Arslan – Rehberlik</option></select>
+<div id="staffAlert" class="muted" style="margin-top:16px">Aktif alarm yok. Yeni bir bildirim geldiğinde burada görüntülenir.</div></div>
+<div class="card"><h2>Bildirim teyidi</h2><p class="muted">Teyit, yalnızca bildirimin görüldüğünü kaydeder; kişinin güvenli bir konumda olduğunu veya görevi tamamladığını kanıtlamaz.</p><div id="ackInfo" class="muted">Teyit bekleyen bildirim yok.</div></div></div></section>
+
+<section id="admin" class="view hidden">
+<div class="card"><div class="row"><div><h2>Yönetici özeti</h2><span class="muted">Demo verileri bu tarayıcıda saklanır.</span></div><button class="soft" onclick="exportCsv()">Kayıtları CSV indir</button></div>
+<div class="stats" style="margin-top:14px"><div class="stat"><b id="statActive">0</b><small>Aktif olay</small></div><div class="stat"><b id="statAck">0/0</b><small>Personel teyidi</small></div><div class="stat"><b id="statLogs">0</b><small>Toplam kayıt</small></div></div></div>
+<div class="card"><h2>Personel teyitleri</h2><div id="ackTable" class="muted">Aktif alarm yok.</div></div>
+<div class="card"><div class="row"><h2>Olay geçmişi</h2><button class="soft" onclick="clearDemo()">Demo verilerini temizle</button></div><div id="logTable" class="muted">Henüz kayıt yok.</div></div>
+</section>
+<div class="foot">OGAYS ilk arayüz prototipi • Gerçek kullanım için kimlik doğrulama, yetki denetimi, sunucu tarafı kayıt, yedek iletişim ve tatbikat doğrulaması gereklidir.</div>
+</main>
+
+<div id="modalBack" class="modalback hidden"><div class="modal"><h2 id="modalTitle">Alarm başlat</h2><p class="muted">Bu işlem demo ortamında olay kaydı oluşturur. Gerçek bildirim gönderilmez.</p><label for="location">Olay bölgesi (genel alan)</label><select id="location" class="full"><option>Okul dış bahçe</option><option>Ana giriş</option><option>Okul binası</option><option>Spor alanı</option><option>Belirtilmedi</option></select><label for="details">Kısa açıklama (kişisel veri yazmayın)</label><input id="details" class="full" maxlength="160" placeholder="Örn. dış bahçede acil durum bildirimi">
+<div class="row" style="margin-top:18px"><button class="soft" onclick="closeModal()">Vazgeç</button><button class="danger" onclick="startAlarm()">Demo alarmını başlat</button></div></div></div>
+
+<script>
+const people=['Ahmet Yılmaz – Öğretmen','Ayşe Demir – Öğretmen','Mehmet Kaya – İdare','Elif Şahin – Memur','Ali Çetin – Güvenlik','Zeynep Arslan – Rehberlik'];
+let active=null, logs=[], selectedType='', selectedEmoji='';
+const $=id=>document.getElementById(id);
+function now(){return new Date().toLocaleString('tr-TR')}
+function openAlarm(type,emoji){selectedType=type;selectedEmoji=emoji;$('modalTitle').textContent=emoji+' '+type+' bildirimi';$('modalBack').classList.remove('hidden')}
+function closeModal(){$('modalBack').classList.add('hidden')}
+function startAlarm(){
+ if(active){alert('Önce mevcut olay yetkili yönetici tarafından kapatılmalıdır.');return}
+ active={id:'OG-'+Date.now(),type:selectedType,emoji:selectedEmoji,area:$('location').value,details:$('details').value.trim(),started:now(),acks:[]};
+ logs.unshift({...active,ended:'',status:'Aktif'});closeModal();$('details').value='';render();alert('Demo alarmı oluşturuldu. Personel ekranına geçerek teyit akışını deneyebilirsiniz. Gerçek bildirim gönderilmedi.');
+}
+function acknowledge(){
+ if(!active)return;const person=$('staffName').value;
+ if(active.acks.includes(person)){alert('Bu personel için teyit zaten kayıtlı.');return}
+ active.acks.push(person);const log=logs.find(x=>x.id===active.id);if(log)log.acks=[...active.acks];render();
+}
+function closeAlarm(){
+ if(!active)return;if(!confirm('Olayı demo ortamında sonlandırmak istediğinize emin misiniz?'))return;
+ const log=logs.find(x=>x.id===active.id);if(log){log.status='Sonlandırıldı';log.ended=now();log.acks=[...active.acks]}
+ active=null;render();
+}
+function render(){
+ const s=$('securityActive'),a=$('staffAlert'),ack=$('ackInfo');
+ if(active){
+  s.innerHTML=`<div class="notice"><h2>${active.emoji} ${active.type}</h2><b>${active.area}</b><div>${esc(active.details||'Açıklama yok')}</div><small>Başlangıç: ${active.started}</small></div><p><b>${active.acks.length}/${people.length}</b> personel teyidi</p><button class="soft" onclick="closeAlarm()">Demo olayını sonlandır (yönetici)</button>`;
+  a.innerHTML=`<div class="notice"><h2>${active.emoji} ${active.type}</h2><b>${active.area}</b><p>${esc(active.details||'Açıklama yok')}</p><small>Başlangıç: ${active.started}</small></div><p>Okulun ilgili acil durum prosedürünü uygulayın. Teyit, yalnızca bildirimi gördüğünüzü belirtir.</p><button class="primary" onclick="acknowledge()" ${active.acks.includes($('staffName').value)?'disabled':''}>${active.acks.includes($('staffName').value)?'BİLDİRİM TEYİT EDİLDİ':'BİLDİRİMİ ALDIM'}</button>`;
+  ack.innerHTML=`<span class="status ok">${active.acks.length} personel teyit verdi</span><p class="muted">${active.acks.length?active.acks.map(esc).join('<br>'):'Henüz teyit yok.'}</p>`;
+ }else{s.textContent='Şu anda aktif alarm bulunmuyor.';a.textContent='Aktif alarm yok. Yeni bir bildirim geldiğinde burada görüntülenir.';ack.textContent='Teyit bekleyen bildirim yok.'}
+ $('statActive').textContent=active?1:0;$('statAck').textContent=active?`${active.acks.length}/${people.length}`:'0/0';$('statLogs').textContent=logs.length;
+ $('ackTable').innerHTML=active?`<p><b>${esc(active.type)}</b> – ${active.acks.length}/${people.length} teyit</p><table><tr><th>Personel</th><th>Durum</th></tr>${people.map(p=>`<tr><td>${esc(p)}</td><td><span class="status ${active.acks.includes(p)?'ok':'wait'}">${active.acks.includes(p)?'Teyit verdi':'Bekliyor'}</span></td></tr>`).join('')}</table>`:'Aktif alarm yok.';
+ $('logTable').innerHTML=logs.length?`<table><tr><th>Tür</th><th>Bölge</th><th>Başlangıç</th><th>Durum</th><th>Teyit</th></tr>${logs.map(l=>`<tr><td>${l.emoji} ${esc(l.type)}</td><td>${esc(l.area)}</td><td>${esc(l.started)}</td><td><span class="status ${l.status==='Aktif'?'live':'ok'}">${l.status}</span></td><td>${(l.acks||[]).length}</td></tr>`).join('')}</table>`:'Henüz kayıt yok.';
+}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function exportCsv(){let rows=[['Olay ID','Tür','Bölge','Açıklama','Başlangıç','Bitiş','Durum','Teyitler'],...logs.map(l=>[l.id,l.type,l.area,l.details,l.started,l.ended,l.status,(l.acks||[]).join('; ')])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});let url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='ogays-olay-kayitlari.csv';link.click();URL.revokeObjectURL(url)}
+function clearDemo(){if(!confirm('Tüm demo kayıtları silinsin mi?'))return;active=null;logs=[];render()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.view))}));
+$('staffName').addEventListener('change',render);
+$('clock').textContent=now();setInterval(()=>$('clock').textContent=now(),1000);render();
+</script>
+</body></html>
